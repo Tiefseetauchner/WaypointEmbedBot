@@ -5,7 +5,7 @@ module.exports = {
     apps: [
         {
             name: "waypointembedbot",
-            cwd: "/opt/bots/waypointembedbot",
+            cwd: "/opt/bots/waypointembedbot/current",
             script: "dist/index.js",
             interpreter: "node",
             exec_mode: "fork",

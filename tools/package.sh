@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="mybot"
+APP_NAME="waypointembedbot"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT_DIR="${ROOT_DIR}/tools/out"
+OUT_DIR="${ROOT_DIR}/out"
 
 GIT_SHA="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo nogit)"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -26,7 +26,13 @@ bun run build
 echo "[package] Staging files..."
 mkdir -p "${STAGE_DIR}/${PKG_NAME}"
 
-cp -a dist package.json bun.lock ecosystem.config.cjs "${STAGE_DIR}/${PKG_NAME}/"
+cp -a dist package.json ecosystem.config.cjs "${STAGE_DIR}/${PKG_NAME}/"
+lockfiles=(package-lock.json pnpm-lock.yaml yarn.lock bun.lockb bun.lock)
+for lockfile in "${lockfiles[@]}"; do
+  if [[ -f "$lockfile" ]]; then
+    cp -a "$lockfile" "${STAGE_DIR}/${PKG_NAME}/"
+  fi
+done
 
 cat > "${STAGE_DIR}/${PKG_NAME}/BUILD_INFO.txt" <<EOF
 app=${APP_NAME}

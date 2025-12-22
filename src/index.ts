@@ -3,10 +3,13 @@ import { commands, deployCommands, registerCommands } from './Command';
 import { waypointCommand } from './commands/waypoint';
 import type { WaypointEmbedBotConfiguration } from './WaypointEmbedBotConfiguration';
 import { createLogger } from './utils/logger';
+import { config } from 'dotenv';
 
 const logger = createLogger("index");
 
-const config = {
+config({ quiet: true });
+
+const configuration = {
     discordToken: process.env.DISCORD_TOKEN,
     discordClientId: process.env.DISCORD_CLIENT_ID
 } as WaypointEmbedBotConfiguration;
@@ -19,7 +22,7 @@ client.once(Events.ClientReady, (readyClient) => {
     commands.set("waypoint", waypointCommand);
 
     registerCommands(client);
-    deployCommands(config);
+    deployCommands(configuration);
 });
 
-client.login(config.discordToken);
+client.login(configuration.discordToken);

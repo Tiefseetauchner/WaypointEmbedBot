@@ -7,7 +7,7 @@ import { dimensionBackgrounds, dimensionForegrounds, formatShareString, type Way
 
 const logger = createLogger("waypointRenderer");
 const overlayTexture = "overlay.png";
-const assetsDir = path.join(process.cwd(), "assets");
+const assetsDir = path.join(process.cwd(), "dist/assets");
 
 function escapeSvg(value: string): string {
     return value
@@ -25,8 +25,8 @@ function createWaypointSvg(waypoint: Waypoint, width: number, height: number): s
     return `
 <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
   <style>
-    .title { font: 900 140px 'Segoe UI', 'Open Sans', sans-serif; fill: #ffffff; }
-    .coords { font: 600 90px 'Segoe UI', 'Open Sans', sans-serif; fill: #e0e0e0; }
+    .title { font: 900 140px '', sans-serif; fill: #ffffff; }
+    .coords { font: 600 90px '', sans-serif; fill: #e0e0e0; }
     .shadow { paint-order: stroke fill; stroke: rgba(0,0,0,0.35); stroke-width: 12px; }
   </style>
   <g text-anchor="middle">
@@ -49,7 +49,13 @@ export async function buildWaypointImage(waypoint: Waypoint): Promise<{ attachme
     const foregroundFilename = dimensionForegrounds[waypoint.dimension];
     const overlayPath = path.join(assetsDir, foregroundFilename);
 
-    const background = sharp(backgroundPath);
+    let background;
+    try {
+        background = sharp(backgroundPath);
+    } catch (e) {
+        logger.logError(`Background texture not found. Looked at ${backgroundPath}`);
+        throw e;
+    }
     const metadata = await background.metadata();
     const width = metadata.width ?? 3840;
     const height = metadata.height ?? 2160;
